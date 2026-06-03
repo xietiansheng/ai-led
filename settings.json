@@ -1,0 +1,64 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".venv/bin/python scripts/ai_led_ble.py --device-id desk2 off"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".venv/bin/python scripts/ai_led_ble.py --device-id desk2 working_breathe"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".venv/bin/python scripts/ai_led_ble.py --device-id desk2 attention"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".venv/bin/python scripts/ai_led_ble.py --device-id desk2 success_chase"
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".venv/bin/python scripts/ai_led_ble.py --device-id desk2 error"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": ".venv/bin/python scripts/ai_led_ble.py --device-id desk2 off"
+          }
+        ]
+      }
+    ]
+  }
+}

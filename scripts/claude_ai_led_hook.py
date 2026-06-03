@@ -7,13 +7,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BLE_SCRIPT = ROOT / "scripts" / "ai_led_ble.py"
+DEVICE_ID = "desk2"
 
 EVENT_TO_COMMAND = {
-    "SessionStart": "yellow",
-    "UserPromptSubmit": "running",
-    "Stop": "done",
-    "Notification": "input",
-    "PermissionRequest": "permission",
+    "SessionStart": "off",
+    "UserPromptSubmit": "working_breathe",
+    "PermissionRequest": "attention",
+    "Stop": "success_chase",
     "StopFailure": "error",
     "SessionEnd": "off",
 }
@@ -30,7 +30,9 @@ def main():
     if command is None:
         return 0
 
-    return subprocess.call([sys.executable, str(BLE_SCRIPT), command])
+    return subprocess.call(
+        [sys.executable, str(BLE_SCRIPT), "--device-id", DEVICE_ID, command]
+    )
 
 
 if __name__ == "__main__":

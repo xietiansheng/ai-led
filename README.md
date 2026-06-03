@@ -29,16 +29,18 @@ The firmware accepts the same status commands over BLE and USB serial.
 
 | Command | Light |
 | --- | --- |
-| `running`, `start`, `working`, `yellow` | Yellow on |
-| `done`, `stop`, `complete`, `green` | Green on |
-| `input`, `need_input`, `notification`, `red` | Red on |
-| `permission`, `permission_request`, `error`, `blink_red` | Red blink |
+| `running`, `start`, `working`, `working_breathe`, `green_breath` | Green breath |
+| `done`, `stop`, `complete`, `success_chase` | Red / green / yellow chase, then off |
+| `permission`, `permission_request`, `attention`, `input`, `need_input` | Yellow blink |
+| `error`, `stop_failure`, `blink_red` | Red blink |
 | `busy`, `blink_yellow` | Yellow blink |
+| `red`, `green`, `yellow` | Solid color |
 | `off` | All off |
 
 ## BLE Interface
 
-- Device name: `AI-LED`
+- Device ID: `desk2`
+- Device name: `AI-LED-desk2`
 - Service UUID: `7d2f2a10-6c43-4a8f-9c71-4a47b0f3a001`
 - Command characteristic UUID: `7d2f2a11-6c43-4a8f-9c71-4a47b0f3a001`
 
@@ -56,13 +58,13 @@ python3 -m venv .venv
 Build firmware:
 
 ```bash
-/Users/xietiansheng/.platformio/penv/bin/pio run
+/Users/mario.xie/.platformio/penv/bin/pio run
 ```
 
 Upload firmware:
 
 ```bash
-/Users/xietiansheng/.platformio/penv/bin/pio run -t upload --upload-port /dev/cu.usbserial-0001
+/Users/mario.xie/.platformio/penv/bin/pio run -t upload --upload-port /dev/cu.usbserial-0001
 ```
 
 If the serial port is busy, close PlatformIO Monitor or stop the process holding
@@ -73,7 +75,7 @@ If the serial port is busy, close PlatformIO Monitor or stop the process holding
 USB serial command test:
 
 ```bash
-/Users/xietiansheng/.platformio/penv/bin/python - <<'PY'
+/Users/mario.xie/.platformio/penv/bin/python - <<'PY'
 import serial, time
 
 with serial.Serial('/dev/cu.usbserial-0001', 115200, timeout=0.5) as ser:
@@ -87,14 +89,14 @@ PY
 BLE command test:
 
 ```bash
-.venv/bin/python scripts/ai_led_ble.py running
-.venv/bin/python scripts/ai_led_ble.py done
-.venv/bin/python scripts/ai_led_ble.py permission
-.venv/bin/python scripts/ai_led_ble.py off
+.venv/bin/python scripts/ai_led_ble.py --device-id desk2 running
+.venv/bin/python scripts/ai_led_ble.py --device-id desk2 done
+.venv/bin/python scripts/ai_led_ble.py --device-id desk2 permission
+.venv/bin/python scripts/ai_led_ble.py --device-id desk2 off
 ```
 
-The BLE script caches the macOS CoreBluetooth address in `~/.ai-led-ble-address`
-after the first successful scan.
+The BLE script caches the macOS CoreBluetooth address in
+`~/.ai-led-ble-address-desk2` after the first successful scan.
 
 ## Claude Code Hook
 
@@ -103,23 +105,23 @@ JSON from stdin and maps events to LED commands:
 
 | Claude Code event | LED command |
 | --- | --- |
-| `UserPromptSubmit` | `running` |
-| `Stop` | `done` |
-| `Notification` | `input` |
-| `PermissionRequest` | `permission` |
+| `SessionStart` | `off` |
+| `UserPromptSubmit` | `working_breathe` |
+| `PermissionRequest` | `attention` |
+| `Stop` | `success_chase` |
 | `StopFailure` | `error` |
 | `SessionEnd` | `off` |
 
-This machine is configured globally in `~/.claude/settings.json` to call the
-hook asynchronously. If the project is moved, update the absolute script paths
-in that file.
+The project root includes `settings.json`, a portable Claude Code hook
+configuration that uses project-relative commands. Copy or merge it into the
+target machine's Claude Code settings after installing the Python dependencies.
 
 ## Troubleshooting
 
 - If BLE scanning hangs on macOS, check System Settings -> Privacy & Security ->
   Bluetooth and allow the app that launches the script.
-- If BLE does not find `AI-LED`, verify the serial boot log contains
-  `BLE READY: AI-LED`.
+- If BLE does not find `AI-LED-desk2`, verify the serial boot log contains
+  `BLE READY: AI-LED-desk2`.
 - If upload fails with "port is busy", find the process with:
 
 ```bash
