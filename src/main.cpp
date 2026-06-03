@@ -19,6 +19,7 @@ const unsigned long BREATH_PERIOD_MS = 2000;
 const unsigned long FAST_BLINK_MS = 180;
 const unsigned long ERROR_BLINK_MS = 350;
 const unsigned long CHASE_STEP_MS = 140;
+const int SUCCESS_CHASE_STEPS = 21;
 
 const char *DEVICE_NAME = "AI-LED-" DEVICE_ID;
 const char *SERVICE_UUID = "7d2f2a10-6c43-4a8f-9c71-4a47b0f3a001";
@@ -212,7 +213,7 @@ void updateChase() {
 
   lastBlinkAt = now;
   chaseStep++;
-  if (chaseStep >= 6) {
+  if (chaseStep >= SUCCESS_CHASE_STEPS) {
     setMode(LedMode::Off);
     return;
   }
