@@ -28,6 +28,19 @@ The service and characteristic UUIDs stay the same because the device name and
 cache file already separate instances. Only change UUIDs when intentionally
 creating a different device class.
 
+## Pin Mapping
+
+Default RGY wiring:
+
+| LED | ESP32 GPIO |
+| --- | --- |
+| Green | `21` |
+| Yellow | `22` |
+| Red | `23` |
+| GND | `GND` |
+
+This mapping avoids GPIO `2`, which is boot-sensitive on many ESP32 boards.
+
 ## Device Registry
 
 Codex should maintain this table when new ESP32 devices are flashed.
@@ -64,8 +77,8 @@ build_flags =
 Build and upload a specific device:
 
 ```bash
-/Users/mario.xie/.platformio/penv/bin/pio run -e desk2
-/Users/mario.xie/.platformio/penv/bin/pio run -e desk2 -t upload --upload-port /dev/cu.usbserial-0001
+~/.platformio/penv/bin/pio run -e desk2
+~/.platformio/penv/bin/pio run -e desk2 -t upload --upload-port /dev/cu.usbserial-0001
 ```
 
 If the project has only one environment, Codex may update that environment's
@@ -81,7 +94,7 @@ ESP32, Codex should follow this workflow:
 3. List serial ports:
 
 ```bash
-/Users/mario.xie/.platformio/penv/bin/pio device list
+~/.platformio/penv/bin/pio device list
 ls -l /dev/cu.* /dev/tty.*
 ```
 
@@ -90,7 +103,7 @@ ls -l /dev/cu.* /dev/tty.*
    firmware is already flashed, Codex can also use an esptool read command:
 
 ```bash
-/Users/mario.xie/.platformio/penv/bin/python -m esptool --chip esp32 --port /dev/cu.usbserial-0001 read_mac
+~/.platformio/penv/bin/python -m esptool --chip esp32 --port /dev/cu.usbserial-0001 read_mac
 ```
 
 6. Look up the MAC in the Device Registry.
@@ -123,7 +136,7 @@ Firmware must support compile-time device IDs:
 
 ```cpp
 #ifndef DEVICE_ID
-#define DEVICE_ID "desk2"
+#define DEVICE_ID "unconfigured"
 #endif
 
 const char *DEVICE_NAME = "AI-LED-" DEVICE_ID;
@@ -180,75 +193,6 @@ Rules for global settings updates:
 
 ```bash
 python3 -m json.tool ~/.claude/settings.json
-```
-
-Recommended hook commands:
-
-```json
-{
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": ".venv/bin/python scripts/ai_led_ble.py --device-id desk2 off"
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": ".venv/bin/python scripts/ai_led_ble.py --device-id desk2 working_breathe"
-          }
-        ]
-      }
-    ],
-    "PermissionRequest": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": ".venv/bin/python scripts/ai_led_ble.py --device-id desk2 attention"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": ".venv/bin/python scripts/ai_led_ble.py --device-id desk2 success_chase"
-          }
-        ]
-      }
-    ],
-    "StopFailure": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": ".venv/bin/python scripts/ai_led_ble.py --device-id desk2 error"
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": ".venv/bin/python scripts/ai_led_ble.py --device-id desk2 off"
-          }
-        ]
-      }
-    ]
-  }
-}
 ```
 
 When writing to `~/.claude/settings.json`, absolute script paths are safer for

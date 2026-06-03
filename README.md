@@ -14,14 +14,12 @@ Current pin mapping:
 
 | LED | ESP32 GPIO |
 | --- | --- |
-| Red | `2` |
-| Green | `18` |
-| Yellow | `23` |
+| Green | `21` |
+| Yellow | `22` |
+| Red | `23` |
 | GND | `GND` |
 
-Note: GPIO `2` works for the current prototype, but it is also a boot-sensitive
-pin on many ESP32 boards. For a more permanent build, prefer moving red to a
-less sensitive GPIO such as `19`, `21`, or `22`.
+This mapping avoids GPIO `2`, which is boot-sensitive on many ESP32 boards.
 
 ## Behavior
 
@@ -58,13 +56,13 @@ python3 -m venv .venv
 Build firmware:
 
 ```bash
-/Users/mario.xie/.platformio/penv/bin/pio run
+~/.platformio/penv/bin/pio run
 ```
 
 Upload firmware:
 
 ```bash
-/Users/mario.xie/.platformio/penv/bin/pio run -t upload --upload-port /dev/cu.usbserial-0001
+~/.platformio/penv/bin/pio run -t upload --upload-port /dev/cu.usbserial-0001
 ```
 
 If the serial port is busy, close PlatformIO Monitor or stop the process holding
@@ -75,7 +73,7 @@ If the serial port is busy, close PlatformIO Monitor or stop the process holding
 USB serial command test:
 
 ```bash
-/Users/mario.xie/.platformio/penv/bin/python - <<'PY'
+~/.platformio/penv/bin/python - <<'PY'
 import serial, time
 
 with serial.Serial('/dev/cu.usbserial-0001', 115200, timeout=0.5) as ser:

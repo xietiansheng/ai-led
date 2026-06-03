@@ -4,12 +4,12 @@
 #include <BLEUtils.h>
 
 #ifndef DEVICE_ID
-#define DEVICE_ID "desk2"
+#define DEVICE_ID "unconfigured"
 #endif
 
-const int RED_PIN = 2;
-const int GREEN_PIN = 18;
-const int YELLOW_PIN = 23;
+const int RED_PIN = 23;
+const int GREEN_PIN = 21;
+const int YELLOW_PIN = 22;
 const int RED_CHANNEL = 0;
 const int GREEN_CHANNEL = 1;
 const int YELLOW_CHANNEL = 2;
