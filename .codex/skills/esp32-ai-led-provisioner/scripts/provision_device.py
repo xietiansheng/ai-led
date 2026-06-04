@@ -188,7 +188,7 @@ def update_device_registry(path: Path, device_id: str, mac: str) -> None:
 
 
 def write_project_settings(path: Path, device_id: str) -> None:
-    path.write_text(json.dumps(settings_payload(".venv/bin/python scripts/ai_led_ble.py", device_id), indent=2) + "\n")
+    path.write_text(json.dumps(settings_payload(".venv/bin/python scripts/claude_ai_led_hook.py", device_id), indent=2) + "\n")
 
 
 def write_global_claude_settings(root: Path, device_id: str) -> None:
@@ -201,7 +201,7 @@ def write_global_claude_settings(root: Path, device_id: str) -> None:
             raise SystemExit(f"Cannot update invalid JSON at {path}: {exc}") from exc
     else:
         payload = {}
-    script = f"{root / '.venv/bin/python'} {root / 'scripts/ai_led_ble.py'}"
+    script = f"{root / '.venv/bin/python'} {root / 'scripts/claude_ai_led_hook.py'}"
     payload["hooks"] = settings_payload(script, device_id)["hooks"]
     path.write_text(json.dumps(payload, indent=2) + "\n")
     run(["python3", "-m", "json.tool", str(path)])
