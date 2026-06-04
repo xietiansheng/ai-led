@@ -1,6 +1,6 @@
 ---
 name: esp32-ai-led-provisioner
-description: Provision a newly connected ESP32 AI LED device in this repository: detect the serial port and MAC address, assign or reuse a unique DEVICE_ID, update PlatformIO/BLE/Claude settings, build, upload, and verify serial and BLE commands.
+description: Provision a newly connected ESP32 AI LED device in this repository: detect the serial port and MAC address, assign or reuse a unique DEVICE_ID, update PlatformIO/BLE settings, then configure either Codex or Claude hooks as the user chooses, build, upload, and verify serial and BLE commands.
 ---
 
 # ESP32 AI LED Provisioner
@@ -11,6 +11,7 @@ AI status light for this project.
 Typical trigger phrases:
 
 - "自动识别当前连接的 ESP32，分配 ID，烧录并更新 Claude 配置"
+- "自动识别当前连接的 ESP32，分配 ID，烧录并配置 Codex"
 - "当前设备是 desk3，烧录并测试"
 - "帮我配置一台新的 esp32"
 - "给这个 ESP32 换一个蓝牙 ID"
@@ -39,6 +40,14 @@ The canonical local project path is usually:
 Do not use Git branches to distinguish physical ESP32 devices. Keep one
 codebase and assign a unique `DEVICE_ID` per device.
 
+Before touching any hook configuration, ask the user which integration to
+configure:
+
+- `Codex`
+- `Claude`
+
+If the user does not specify one, ask explicitly once before proceeding.
+
 Device rules:
 
 - BLE name: `AI-LED-<DEVICE_ID>`
@@ -58,7 +67,7 @@ This mapping avoids GPIO `2`, which is boot-sensitive on many ESP32 boards.
 
 ## Fast Path
 
-Use the bundled helper first:
+First complete device provisioning with the bundled helper:
 
 ```bash
 python3 .codex/skills/esp32-ai-led-provisioner/scripts/provision_device.py --auto
@@ -70,7 +79,16 @@ For a user-specified ID:
 python3 .codex/skills/esp32-ai-led-provisioner/scripts/provision_device.py --device-id desk3
 ```
 
-To also write `~/.claude/settings.json`:
+Then branch by integration choice:
+
+For `Codex`, run:
+
+```bash
+.venv/bin/python init.py
+```
+
+For `Claude`, keep using the project helper, and only write
+`~/.claude/settings.json` when the user explicitly asks:
 
 ```bash
 python3 .codex/skills/esp32-ai-led-provisioner/scripts/provision_device.py --auto --update-global-claude
@@ -134,19 +152,30 @@ const char *DEVICE_NAME = "AI-LED-" DEVICE_ID;
 8. Ensure BLE scripts pass `--device-id <DEVICE_ID>` and use
    `~/.ai-led-ble-address-<DEVICE_ID>`.
 
-9. Build:
+9. Ask which integration to configure:
+
+   - If `Codex`, run:
+
+```bash
+.venv/bin/python init.py
+```
+
+   - If `Claude`, update project `settings.json`, and update
+     `~/.claude/settings.json` only when explicitly requested.
+
+10. Build:
 
 ```bash
 ~/.platformio/penv/bin/pio run -e <DEVICE_ID>
 ```
 
-10. Upload:
+11. Upload:
 
 ```bash
 ~/.platformio/penv/bin/pio run -e <DEVICE_ID> -t upload --upload-port <PORT>
 ```
 
-11. Verify serial commands:
+12. Verify serial commands:
 
 ```text
 running
@@ -164,7 +193,7 @@ LED=blink_yellow
 LED=off
 ```
 
-12. Verify BLE commands:
+13. Verify BLE commands:
 
 ```bash
 .venv/bin/python scripts/ai_led_ble.py --device-id <DEVICE_ID> running
@@ -173,9 +202,25 @@ LED=off
 .venv/bin/python scripts/ai_led_ble.py --device-id <DEVICE_ID> off
 ```
 
+## Codex Hooks
+
+If the user chooses `Codex`, install or refresh Codex hooks with:
+
+```bash
+.venv/bin/python init.py
+```
+
+Rules:
+
+1. Run it from the repository root.
+2. Treat this as the only required Codex hook setup step.
+3. Report the printed install path and tell the user to run `/hooks` in Codex.
+4. Do not modify `~/.claude/settings.json` on the Codex path.
+
 ## Claude Settings
 
-Only update the global file when the user explicitly asks:
+If the user chooses `Claude`, keep the portable project-level `settings.json`
+and only update the global file when the user explicitly asks:
 
 ```text
 ~/.claude/settings.json
@@ -193,8 +238,6 @@ Rules:
 python3 -m json.tool ~/.claude/settings.json
 ```
 
-Always also keep a portable project-level `settings.json` with relative paths.
-
 ## Final Response Checklist
 
 Report:
@@ -208,4 +251,6 @@ Report:
 - Whether upload passed
 - Serial test result
 - BLE test result
+- Which integration was configured: `Codex` or `Claude`
+- Whether Codex hooks were installed
 - Whether global Claude settings were updated

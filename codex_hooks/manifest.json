@@ -1,0 +1,6 @@
+{
+  "package_name": "ai-led-hooks",
+  "version": "1.0.0",
+  "description": "Codex hooks package for AI LED status signals",
+  "managed_prefix": "[ai-led-hooks]"
+}

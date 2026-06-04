@@ -6,8 +6,8 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BLE_SCRIPT = ROOT / "scripts" / "ai_led_ble.py"
-DEVICE_ID = "desk2"
+AI_LED_SCRIPT = ROOT / "scripts" / "ai_led.py"
+DEVICE_ID = "desk3"
 
 EVENT_TO_COMMAND = {
     "SessionStart": "off",
@@ -31,7 +31,7 @@ def main():
         return 0
 
     return subprocess.call(
-        [sys.executable, str(BLE_SCRIPT), "--device-id", DEVICE_ID, command]
+        [sys.executable, str(AI_LED_SCRIPT), "--device-id", DEVICE_ID, command]
     )
 
 

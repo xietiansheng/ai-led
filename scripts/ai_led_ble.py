@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from __future__ import annotations
+
 import argparse
 import asyncio
 import sys
@@ -7,9 +9,28 @@ from pathlib import Path
 from bleak import BleakClient, BleakScanner
 
 
-DEFAULT_DEVICE_ID = "desk2"
+DEFAULT_DEVICE_ID = "desk3"
 SERVICE_UUID = "7d2f2a10-6c43-4a8f-9c71-4a47b0f3a001"
 COMMAND_UUID = "7d2f2a11-6c43-4a8f-9c71-4a47b0f3a001"
+COMMAND_CHOICES = [
+    "off",
+    "red",
+    "green",
+    "yellow",
+    "running",
+    "working_breathe",
+    "green_breath",
+    "done",
+    "success_chase",
+    "input",
+    "need_input",
+    "attention",
+    "permission",
+    "error",
+    "stop_failure",
+    "blink_red",
+    "blink_yellow",
+]
 
 
 def device_name(device_id: str) -> str:
@@ -72,28 +93,7 @@ async def can_connect(address: str | None, timeout: float):
 
 def parse_args():
     parser = argparse.ArgumentParser(description="Send an AI-LED status command over BLE.")
-    parser.add_argument(
-        "command",
-        choices=[
-            "off",
-            "red",
-            "green",
-            "yellow",
-            "running",
-            "working_breathe",
-            "green_breath",
-            "done",
-            "success_chase",
-            "input",
-            "need_input",
-            "attention",
-            "permission",
-            "error",
-            "stop_failure",
-            "blink_red",
-            "blink_yellow",
-        ],
-    )
+    parser.add_argument("command", choices=COMMAND_CHOICES)
     parser.add_argument("--device-id", default=DEFAULT_DEVICE_ID)
     parser.add_argument("--name", help="BLE device name override.")
     parser.add_argument("--address", help="BLE address/UUID override.")

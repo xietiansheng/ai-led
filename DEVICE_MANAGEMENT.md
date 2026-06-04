@@ -48,6 +48,7 @@ Codex should maintain this table when new ESP32 devices are flashed.
 | DEVICE_ID | ESP32 MAC | BLE name | Notes |
 | --- | --- | --- | --- |
 | `desk2` | `cc:db:a7:2e:24:9c` | `AI-LED-desk2` | Current flashed test device |
+| `desk3` | `fc:e8:c0:7b:32:90` | `AI-LED-desk3` | Current connected device |
 
 When a connected ESP32 MAC is not in the table, Codex should assign a new short
 ID. Prefer deterministic available IDs such as `desk3`, `desk4`, `desk5`; if no
@@ -124,10 +125,10 @@ off
 12. Verify BLE commands with the selected ID:
 
 ```bash
-.venv/bin/python scripts/ai_led_ble.py --device-id <DEVICE_ID> running
-.venv/bin/python scripts/ai_led_ble.py --device-id <DEVICE_ID> done
-.venv/bin/python scripts/ai_led_ble.py --device-id <DEVICE_ID> permission
-.venv/bin/python scripts/ai_led_ble.py --device-id <DEVICE_ID> off
+.venv/bin/python scripts/ai_led.py --device-id <DEVICE_ID> running
+.venv/bin/python scripts/ai_led.py --device-id <DEVICE_ID> done
+.venv/bin/python scripts/ai_led.py --device-id <DEVICE_ID> permission
+.venv/bin/python scripts/ai_led.py --device-id <DEVICE_ID> off
 ```
 
 ## Firmware Requirements
@@ -149,9 +150,20 @@ BLE READY: AI-LED-desk2
 BOOT OK
 ```
 
-## BLE Script Requirements
+## CLI Requirements
 
-`scripts/ai_led_ble.py` must support:
+The primary local CLI is `scripts/ai_led.py`. It must support:
+
+```bash
+<command>
+test-ble
+--device-id <id>
+--name <ble-name>
+--address <ble-address-or-uuid>
+```
+
+The CLI may delegate to the lower-level BLE implementation in
+`scripts/ai_led_ble.py`, which must support:
 
 ```bash
 --device-id <id>
@@ -160,7 +172,8 @@ BOOT OK
 ```
 
 The default device ID may point to the most recently configured local device,
-but every automation should pass `--device-id` explicitly.
+but every automation should pass `--device-id` explicitly when the target
+device matters.
 
 Never use a shared BLE cache file such as:
 

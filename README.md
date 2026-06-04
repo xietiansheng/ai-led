@@ -2,7 +2,7 @@
 
 ESP32-based RGY status light for AI coding workflows. The device exposes a BLE
 GATT characteristic and turns a red / green / yellow LED module into an external
-state indicator for Claude Code or other local automation scripts.
+state indicator for Codex or other local automation scripts.
 
 ## Hardware
 
@@ -28,7 +28,7 @@ The firmware accepts the same status commands over BLE and USB serial.
 | Command | Light |
 | --- | --- |
 | `running`, `start`, `working`, `working_breathe`, `green_breath` | Green breath |
-| `done`, `stop`, `complete`, `success_chase` | Red / green / yellow chase, then off |
+| `done`, `stop`, `complete`, `success_chase` | Five red / green / yellow chase groups, then off |
 | `permission`, `permission_request`, `attention`, `input`, `need_input` | Yellow blink |
 | `error`, `stop_failure`, `blink_red` | Red blink |
 | `busy`, `blink_yellow` | Yellow blink |
@@ -37,8 +37,8 @@ The firmware accepts the same status commands over BLE and USB serial.
 
 ## BLE Interface
 
-- Device ID: `desk2`
-- Device name: `AI-LED-desk2`
+- Device ID: `desk3`
+- Device name: `AI-LED-desk3`
 - Service UUID: `7d2f2a10-6c43-4a8f-9c71-4a47b0f3a001`
 - Command characteristic UUID: `7d2f2a11-6c43-4a8f-9c71-4a47b0f3a001`
 
@@ -87,19 +87,95 @@ PY
 BLE command test:
 
 ```bash
-.venv/bin/python scripts/ai_led_ble.py --device-id desk2 running
-.venv/bin/python scripts/ai_led_ble.py --device-id desk2 done
-.venv/bin/python scripts/ai_led_ble.py --device-id desk2 permission
-.venv/bin/python scripts/ai_led_ble.py --device-id desk2 off
+.venv/bin/python scripts/ai_led.py --device-id desk3 running
+.venv/bin/python scripts/ai_led.py --device-id desk3 done
+.venv/bin/python scripts/ai_led.py --device-id desk3 permission
+.venv/bin/python scripts/ai_led.py --device-id desk3 off
 ```
 
 The BLE script caches the macOS CoreBluetooth address in
-`~/.ai-led-ble-address-desk2` after the first successful scan.
+`~/.ai-led-ble-address-desk3` after the first successful scan.
 
-## Claude Code Hook
+## Codex CLI
 
-The hook adapter is `scripts/claude_ai_led_hook.py`. It reads Claude Code hook
-JSON from stdin and maps events to LED commands:
+The primary local entrypoint is `scripts/ai_led.py`. It is designed for Codex
+sessions and other direct local automation:
+
+```bash
+.venv/bin/python scripts/ai_led.py running
+.venv/bin/python scripts/ai_led.py --device-id desk3 permission
+.venv/bin/python scripts/ai_led.py test-ble --device-id desk3
+```
+
+By default, the CLI sends a single BLE command. The `test-ble` subcommand runs
+the standard `running -> done -> permission -> off` verification sequence.
+
+For Codex-oriented workflows, the CLI also exposes semantic states:
+
+```bash
+.venv/bin/python scripts/ai_led.py codex working
+.venv/bin/python scripts/ai_led.py codex permission
+.venv/bin/python scripts/ai_led.py codex done
+.venv/bin/python scripts/ai_led.py codex idle
+```
+
+The default Codex mapping is:
+
+| Codex state | LED command | Light |
+| --- | --- | --- |
+| `working` | `running` | Green breath |
+| `permission` | `permission` | Yellow blink |
+| `done` | `done` | Five red / green / yellow chase groups, then off |
+| `idle` | `off` | All off |
+| `error` | `error` | Red blink |
+
+## Codex Hooks Installer
+
+This repository includes an AI LED-specific Codex hooks installer. It copies the
+runtime scripts into your local Codex directory so the hooks keep working even
+if you later delete this project checkout.
+
+Install:
+
+```bash
+python3 init.py
+```
+
+Uninstall:
+
+```bash
+python3 init.py --uninstall
+```
+
+What the installer changes:
+
+- `~/.codex/custom-hooks/ai-led-hooks/`
+- `~/.codex/hooks.json`
+- Backup files created before config changes
+
+After installation, open Codex and run `/hooks` to review and trust the
+installed hooks.
+
+The installed hooks use these LED meanings:
+
+- `working`: green breath
+- `permission`: yellow blink for both permission requests and waiting for your
+  answer, confirmation, or selection
+- `done`: five red / green / yellow chase groups, then off
+- `idle`: off
+- `error`: red blink
+
+Repeat installs are designed to be safe. The installer updates the managed AI
+LED hooks without overwriting unrelated user hooks.
+
+If you need to recover from a bad install, restore the backup copy of
+`~/.codex/hooks.json` that the installer prints during the operation.
+
+## Claude Compatibility
+
+The Claude compatibility adapter is `scripts/claude_ai_led_hook.py`. It reads
+Claude Code hook JSON from stdin, maps events to LED commands, and forwards the
+result to the unified CLI:
 
 | Claude Code event | LED command |
 | --- | --- |
@@ -111,15 +187,16 @@ JSON from stdin and maps events to LED commands:
 | `SessionEnd` | `off` |
 
 The project root includes `settings.json`, a portable Claude Code hook
-configuration that uses project-relative commands. Copy or merge it into the
-target machine's Claude Code settings after installing the Python dependencies.
+configuration that invokes the compatibility adapter with project-relative
+commands. It is kept for Claude users, but it is not required for Codex-based
+workflows.
 
 ## Troubleshooting
 
 - If BLE scanning hangs on macOS, check System Settings -> Privacy & Security ->
   Bluetooth and allow the app that launches the script.
-- If BLE does not find `AI-LED-desk2`, verify the serial boot log contains
-  `BLE READY: AI-LED-desk2`.
+- If BLE does not find `AI-LED-desk3`, verify the serial boot log contains
+  `BLE READY: AI-LED-desk3`.
 - If upload fails with "port is busy", find the process with:
 
 ```bash
